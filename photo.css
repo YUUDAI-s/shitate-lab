@@ -1,0 +1,301 @@
+.photo-title .primary:enabled {
+  background: var(--highlight);
+}
+.photo-title .primary:hover:enabled {
+  background: var(--black);
+}
+.studio {
+  grid-template-columns: minmax(0, 1fr) 304px;
+  gap: 40px;
+  align-items: stretch;
+}
+.board,
+.settings {
+  min-width: 0;
+}
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.stageBar {
+  background: #282a2d;
+  padding: 12px 18px;
+  border-radius: 6px 6px 0 0;
+}
+.stageBar small {
+  color: #d3d6da;
+  font-size: 14px;
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+}
+.switch {
+  display: flex;
+  gap: 4px;
+}
+.switch button {
+  color: #c8cbce;
+  padding: 0 16px;
+  font-size: 14px;
+  min-height: 40px;
+  font-weight: 500;
+}
+.switch button:hover:enabled {
+  background: #37393d;
+}
+.switch button[aria-pressed='true'] {
+  background: #515357;
+  color: white;
+}
+.mat {
+  background-color: #333539;
+  background-image: radial-gradient(#515255 0.85px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: center center;
+  border-radius: 0 0 6px 6px;
+  display: grid;
+  place-items: center;
+  padding: 36px;
+  flex: 1;
+  height: clamp(460px, 60vh, 670px);
+  min-height: 490px;
+}
+.mat canvas {
+  max-width: 100%;
+  max-height: clamp(420px, 54vh, 600px);
+  object-fit: contain;
+  box-shadow: 0 4px 20px #0003;
+}
+canvas[hidden] {
+  display: none;
+}
+.settings h2 {
+  font-size: 16px;
+}
+.settings .link {
+  font-size: 13px;
+  min-height: 38px;
+}
+.settings .link svg {
+  width: 15px;
+}
+.mini {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #ececee;
+  padding: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 8px 0;
+  position: relative;
+  cursor: zoom-in;
+}
+.mini:hover:enabled {
+  border-color: var(--highlight);
+}
+.mini canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 155px;
+}
+.settings hr {
+  margin-block: 20px;
+}
+.studio .tabs {
+  margin-top: 13px;
+  gap: 12px;
+}
+.studio .tabs button {
+  border: 1px solid #c9cbd0;
+  flex: 1;
+  gap: 7px;
+  min-height: 58px;
+  font-size: 14px;
+  padding-inline: 6px;
+}
+.studio .tabs button.selected {
+  background: #e9ebff;
+  color: #3746b7;
+  border: 1.5px solid #4956b7;
+}
+.studio .tabs i {
+  width: 19px;
+  height: 19px;
+  border: 1.6px solid currentColor;
+  border-radius: 1px;
+}
+.studio #portrait i {
+  width: 16px;
+  height: 20px;
+}
+.studio .tabs span {
+  font-size: 14px;
+  font-weight: 500;
+}
+.adjust {
+  position: relative;
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 22px;
+}
+.adjust b {
+  float: right;
+  font: 600 17px/1.5 var(--num);
+  font-variant-numeric: tabular-nums;
+}
+.adjust input {
+  display: block;
+  appearance: none;
+  background: transparent;
+  width: 100%;
+  height: 30px;
+  margin: 4px 0 0;
+  cursor: ew-resize;
+}
+.adjust input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--highlight) var(--pos), #d2d5db var(--pos));
+}
+.adjust input::-webkit-slider-thumb {
+  appearance: none;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  background: white;
+  border: 2px solid var(--highlight);
+  box-shadow: 0 1px 3px #0002;
+}
+.adjust input::-moz-range-track {
+  height: 4px;
+  background: #d2d5db;
+}
+.adjust input::-moz-range-progress {
+  background: var(--highlight);
+}
+.studio .muted {
+  margin-top: 12px;
+  line-height: 1.75;
+}
+@media (max-width: 1000px) {
+  .studio {
+    gap: 24px;
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+  .mat {
+    padding: 24px;
+  }
+  .stageBar {
+    padding: 10px;
+  }
+  .switch button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .studio {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .photo-title .actions button {
+    flex: 1;
+  }
+  .mat {
+    min-height: 0;
+    height: auto;
+    flex: auto;
+    padding: 21px;
+  }
+  .mat canvas {
+    height: clamp(220px, 70vw, 360px);
+    width: auto;
+    max-width: 100%;
+    box-shadow: none;
+  }
+  .switch button {
+    min-height: 36px;
+    font-size: 13px;
+  }
+  .stageBar small {
+    font-size: 12px;
+  }
+  .stageBar {
+    padding: 7px 10px;
+  }
+  .settings {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 14px;
+    align-items: center;
+  }
+  .settings .row {
+    align-items: start;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .settings .link {
+    padding: 0;
+  }
+  .settings .sub,
+  .settings hr,
+  .settings small,
+  .settings > h2,
+  .studio .tabs,
+  .adjust,
+  .settings p {
+    grid-column: 1/-1;
+  }
+  .settings small {
+    font-size: 12px;
+    margin-top: 5px;
+  }
+  .mini {
+    width: 120px;
+    margin: 0;
+  }
+  .mini canvas {
+    height: 76px;
+    object-fit: contain;
+  }
+  .settings hr {
+    margin-block: 14px;
+  }
+  .studio .muted {
+    font-size: 12px;
+  }
+  .studio .tabs button {
+    min-height: 46px;
+  }
+  .adjust {
+    margin-top: 15px;
+  }
+}
+
+#jpg {
+  transition: none;
+}
+.studio {
+  grid-template-columns: minmax(0, 1fr) 304px;
+}
+@media (max-width: 1000px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+}
+@media (max-width: 760px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio .mat canvas {
+    height: auto;
+    max-height: clamp(220px, 70vw, 360px);
+  }
+  .mat {
+    height: clamp(262px, calc(70vw + 42px), 402px);
+  }
+  .studio .settings {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

@@ -46,17 +46,58 @@
     ];
   }
   function init() {
-    el('work').innerHTML =
-      '<div class="grid studio"><section class="panel pad"><h2>白背景の商品写真</h2><div class="gap"><button class="primary" id="pick">写真を選ぶ</button><input type="file" id="file" hidden accept="image/jpeg,image/png,image/webp"></div><button class="link" id="sample">見本のカップに戻す</button><small class="sub">JPEG・PNG・WebP ／ 12MBまで</small><hr><div class="tabs"><button class="selected" id="square">正方形 1:1</button><button id="portrait">縦長 4:5</button></div><label class="sub gap">商品の最大占有率　<b id="pct"></b><input id="zoom" type="range" min="50" max="96" value="82"></label><label class="sub gap">背景との色差　<b id="val"></b><input id="diff" type="range" min="15" max="120" value="56"></label><p class="muted gap">四隅の色から商品の位置を推定します。影や白い器で輪郭がずれるときは色差を調整してください。</p></section><section class="panel pad"><div class="row"><h2>仕上がりの比較</h2><span class="pill" id="dims"></span></div><div class="compare gap"><figure><div><canvas id="before"></canvas></div><figcaption>元の写真 ・ 検出範囲</figcaption></figure><figure><div><canvas id="after"></canvas></div><figcaption>中央に配置 ・ 白い余白</figcaption></figure></div><p id="status" role="status" class="muted gap"></p><div class="actions"><button disabled id="jpg" class="primary">' +
-      icon('down') +
-      'JPEGを保存</button></div></section></div>';
+    el('work').innerHTML = `
+    <div class="pagetitle photo-title"><div><h1>商品写真の余白調整</h1><p>白い背景から商品を見つけて、中央に配置します。</p></div>
+    <div class="actions"><button class="outline" id="pick"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18M12 3v18"/></svg>写真を選ぶ</button><input type="file" id="file" hidden accept="image/jpeg,image/png,image/webp"><button disabled id="jpg" class="primary">${icon('down')}JPEGを保存</button></div></div>
+    <div class="grid studio">
+    <section class="board">
+    <div class="stageBar row"><div class="switch"><button id="original" aria-pressed="false">検出範囲</button><button id="output" aria-pressed="true">仕上がり</button></div><small id="dims"></small></div>
+    <div class="mat"><canvas aria-label="書き出しプレビュー" id="after"></canvas><canvas aria-label="元写真の検出範囲" id="largeOrigin" hidden></canvas></div>
+    <p id="status" role="status" class="muted"></p>
+    </section>
+    <aside class="settings">
+    <div class="row"><h2>元の写真</h2><button class="link" id="sample">${icon('back')}見本に戻す</button></div>
+    <button id="enlarge" class="mini" aria-label="検出した範囲を大きく表示"><canvas id="before"></canvas></button>
+    <small>JPEG・PNG・WebP　最大12MB</small>
+    <hr><h2>仕上がりの比率</h2>
+    <div class="tabs"><button class="selected" aria-pressed="true" id="square"><i></i>正方形<span>1:1</span></button><button id="portrait" aria-pressed="false"><i></i>縦長<span>4:5</span></button></div>
+    <label class="adjust">商品の大きさ<b id="pct"></b><input aria-label="商品の大きさ" id="zoom" type="range" min="50" max="96" value="82"></label>
+    <label class="adjust">背景との色差<b id="val"></b><input aria-label="背景との色差" id="diff" type="range" min="15" max="120" value="56"></label>
+    <p class="muted">影が商品に含まれるときは色差を上げ、白い商品が欠けるときは下げてください。</p></aside></div>`;
     let img,
       ratio = 1,
       serial = 0;
     const before = el('before'),
       after = el('after'),
       save = el('jpg');
+    const big = el('largeOrigin');
+    function focusMode(original) {
+      el('original').setAttribute('aria-pressed', String(original));
+      el('output').setAttribute('aria-pressed', String(!original));
+      big.hidden = !original;
+      after.hidden = original;
+      if (original) {
+        big.width = before.width;
+        big.height = before.height;
+        if (before.width && before.height) big.getContext('2d').drawImage(before, 0, 0);
+        text('dims', '元の写真');
+      } else text('dims', after.width + ' × ' + after.height + ' px');
+    }
+    el('original').onclick = () => focusMode(true);
+    el('output').onclick = () => focusMode(false);
+    el('enlarge').onclick = () => {
+      focusMode(true);
+      big.scrollIntoView({ block: 'nearest' });
+    };
     function render() {
+      for (const k of ['zoom', 'diff']) {
+        const e = el(k);
+        e.style.setProperty('--pos', ((e.value - e.min) / (e.max - e.min)) * 100 + '%');
+      }
+      for (const k of ['square', 'portrait'])
+        el(k).setAttribute('aria-pressed', String((ratio === 1) === (k === 'square')));
+      const showingOriginal = !big.hidden;
+      big.width = 0;
       save.disabled = true;
       after.width = 1200;
       after.height = 1200 * ratio;
@@ -71,7 +112,7 @@
       try {
         const [x, y, w, h] = bounds(img, +el('diff').value),
           q = before.width / img.width;
-        b.strokeStyle = '#b62750';
+        b.strokeStyle = '#4750e7';
         b.lineWidth = 4;
         b.setLineDash([14, 9]);
         b.strokeRect(x * q, y * q, w * q, h * q);
@@ -109,6 +150,7 @@
             '背景の境界や見切れを確認してから保存してください。',
         );
         save.disabled = false;
+        focusMode(showingOriginal);
       } catch (e) {
         text(
           'status',
@@ -123,6 +165,9 @@
       save.disabled = true;
       img = null;
       before.width = after.width = 0;
+      big.width = 0;
+      focusMode(false);
+      text('dims', '');
       text('status', '画像を確認中…');
       if (
         file &&
@@ -155,9 +200,14 @@
       e.target.value = '';
     };
     el('sample').onclick = () => use();
-    el('zoom').oninput = el('diff').oninput = render;
+    el('zoom').oninput = () => {
+      focusMode(false);
+      render();
+    };
+    el('diff').oninput = render;
     for (const id of ['square', 'portrait'])
       el(id).onclick = () => {
+        focusMode(false);
         ratio = id === 'square' ? 1 : 1.25;
         for (const k of ['square', 'portrait']) el(k).classList.toggle('selected', id === k);
         render();

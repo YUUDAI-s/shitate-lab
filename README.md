@@ -39,3 +39,8 @@ node --test verification.cjs
 ~~~
 
 [手元の表示](http://127.0.0.1:8014/) 。動作確認はNode.js 24とChromium。外部ライブラリ、秘密鍵、計測タグは不要です。写真3枚はこの作品のためにGoogle Flowで生成した素材です。実在店舗の納品実績や撮影写真ではありません。
+
+
+## 文字と表示
+
+日本語には [Zen Kaku Gothic New](https://fonts.google.com/specimen/Zen+Kaku+Gothic+New)、数字と欧文には [Barlow](https://fonts.google.com/specimen/Barlow) を使用しています。Google Fonts 提供の表示文字サブセットを同梱し、金額や数量には等幅数字を指定しました。追加された文字は端末の標準書体で補われます。ライセンスは [Zen Kaku Gothic New](fonts/zenkakugothicnew-OFL.txt) と [Barlow](fonts/barlow-OFL.txt) をご覧ください。

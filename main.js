@@ -68,10 +68,6 @@ function route() {
   document
     .querySelectorAll('nav a')
     .forEach((a) => a.setAttribute('aria-current', a.hash === '#' + k ? 'page' : 'false'));
-  el('art').src = k + '.webp';
-  text('tag', v.tag);
-  text('headline', v.title);
-  text('intro', v.desc);
   document.title = v.tag + '｜仕立て';
   el('explain').innerHTML =
     '<h2>' +

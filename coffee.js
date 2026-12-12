@@ -5,7 +5,7 @@
     ['湖畔の宿', '発注します\nデカフェ 8袋\n朝霧 6袋'],
     ['青葉書店', '注文します\nグァテマラ 8袋\nカフェインレス 3袋'],
     ['菓子店こまち', '前の発注を変更します\nエチオピア 5袋'],
-    ['試作用の注文', '発注します\nイルガチェフェ 4袋'],
+    ['カフェ灯台', '発注します\nイルガチェフェ 4袋'],
   ];
   let stock, orders, index, ledger;
   function reset() {
@@ -54,23 +54,31 @@
           }),
       );
   }
+  function pack(id) {
+    const color = { B01: '#ae4f2d', E02: '#375952', G03: '#876e48', D04: '#4b5577' }[id];
+    return `<svg class="pack" viewBox="0 0 40 52" width="39" height="50" aria-hidden="true"><path fill="#ceb793" d="M7 3h26v6l3 38-5 3H8l-4-3L7 9z"/><path fill="#e8d6b8" d="M7 3h25l-1 8 2 36H5L8 10z"/><path stroke="#aa9576" fill="none" d="M7 5h25M8 10h23M6 45h26"/><path fill="${color}" d="M9 17h20v21H9z"/><path stroke="#fff" stroke-width="1" fill="none" d="m12 30 5-8 4 6 3-4 3 6M14 33h11"/></svg>`;
+  }
   function detail() {
     const o = orders[index],
       done = record(o),
       r = done || Engine.check(o.raw, stock),
       ok = !r.reasons.length;
-    const markup =
-      '<div class="row"><h2>照合結果</h2><span class="pill ' +
+    el('order-status').innerHTML =
+      '<span class="pill ' +
       (done ? 'gray' : ok ? '' : 'warn') +
       '">' +
-      (done ? '在庫を確保済み' : ok ? '在庫あり ・ 承認待ち' : '保留 ・ 確認が必要') +
-      '</span></div>' +
+      (done ? '在庫を確保済み' : ok ? '承認待ち' : '要確認') +
+      '</span>';
+    const markup =
+      '<h3>在庫照合</h3>' +
       (r.rows.length
-        ? '<table class="gap"><thead><tr><th>商品名／200g袋</th><th>注文</th><th>引当前</th><th>差引残</th><th>小計</th></tr></thead><tbody>' +
+        ? '<table class="gap"><thead><tr><th>商品（200g）</th><th>注文</th><th>引当前</th><th>残数</th><th>小計</th></tr></thead><tbody>' +
           r.rows
             .map(
               (p) =>
-                '<tr><td><b>' +
+                '<tr><td>' +
+                pack(p.id) +
+                '<b>' +
                 p.name +
                 '</b><small class="sub">' +
                 p.id +
@@ -90,7 +98,7 @@
             )
             .join('') +
           '</tbody></table><div class="sum"><span>' +
-          (ok ? '商品計' : '照合分のみ') +
+          (ok ? '商品計' : '照合分') +
           '（税別）</span><b>¥' +
           num(r.total) +
           '</b></div>'
@@ -139,28 +147,21 @@
       notify(o.id + ' を確保。他の注文も再照合しました。');
     };
     el('export').disabled = !ledger.length;
-    text('count', ledger.length + ' / ' + orders.length + '件 確保済み');
+    text('count', '確保済み　' + ledger.length + ' / ' + orders.length + ' 件');
   }
   function init() {
     const o = orders[index];
-    el('work').innerHTML =
-      '<div class="grid orders"><section class="panel"><div class="hd row"><h2>注文箱</h2><small id="count"></small></div><div id="tickets"></div><div class="hd row"><button id="reset" class="link">' +
-      icon('back') +
-      '最初に戻す</button><button id="export">' +
-      icon('down') +
-      '確保分のCSV</button></div></section><section class="panel"><div class="pad"><div class="row"><h2>' +
-      o.name +
-      '</h2><small>' +
-      o.id +
-      ' ・ 架空の注文</small></div><label class="sub gap" for="mail">注文メモ　' +
-      (record(o) ? '確保済みのため編集できません' : '書き換えると再照合します') +
-      '</label><textarea id="mail" rows="3" maxlength="420"></textarea></div><div id="review" class="pad"></div></section></div>';
-    el('tickets').insertAdjacentHTML(
-      'beforebegin',
-      '<div class="batch"><button class="primary" id="auto">' +
-        icon('layers') +
-        '注文をまとめて仮引当</button></div>',
-    );
+    el('work').innerHTML = `
+<div class="pagetitle coffee-title"><div><h1>珈琲豆の受注台帳</h1><p>注文と在庫をまとめて照合し、<wbr>受付順に豆を確保します。</p></div>
+<div class="actions"><button id="reset" class="link">${icon('back')}初期化</button><button id="export" class="outline">${icon('down')}確保分のCSV</button><button class="primary" id="auto">${icon('layers')}注文をまとめて仮引当</button></div></div>
+<div class="grid orders">
+<section class="queue"><img class="scoop" src="order.webp" width="700" height="300" alt="焙煎した豆と真鍮のスコップ">
+<div class="queueHead row"><h2>注文一覧</h2><span class="swipe" aria-hidden="true">左右に移動 ↔</span><small id="count"></small></div>
+<div id="tickets" aria-label="注文一覧"></div></section>
+<section class="invoice">
+<div class="row recipient"><div><small>注文番号　${o.id}</small><h2>${o.name}<span>様</span></h2></div><div id="order-status"></div></div>
+<div class="memo"><label for="mail"><b>注文メモ</b><small>${record(o) ? '確保済み・編集不可' : '編集すると再照合します'}</small></label><textarea id="mail" rows="3" maxlength="420"></textarea></div>
+<div id="review"></div></section></div>`;
     el('auto').onclick = preview;
     list();
     el('mail').value = o.raw;
@@ -259,7 +260,7 @@
     title: '届いた注文、在庫は足りる？',
     desc: '重なる注文を受付順に照合。足りない豆と袋数を、出荷前に確認できます。',
     detail:
-      '<p>「注文をまとめて仮引当」で、在庫を確保できる注文と保留理由を確認できます。喫茶こずえを優先すると、エチオピアは8袋から2袋に減り、4袋を希望する試作用の注文が要確認に変わります。</p><p>短い例文を使った文字2-gramの最近傍分類器で、注文、変更、問い合わせを仕分けます。商品別名、袋数、在庫は別の規則で検証します。表記や挨拶の違いでも保留になる限定的な仕組みです。</p><p>「発注します」の次の行から、朝霧、エチオピア、グアテマラ、デカフェを各行「商品名 3袋」の形で入力してください。返信は定型文です。実際の倉庫には接続しません。</p>',
+      '<p>「注文をまとめて仮引当」で、在庫を確保できる注文と保留理由を確認できます。喫茶こずえを優先すると、エチオピアは8袋から2袋に減り、4袋を希望するカフェ灯台の注文が要確認に変わります。</p><p>短い例文を使った文字2-gramの最近傍分類器で、注文、変更、問い合わせを仕分けます。商品別名、袋数、在庫は別の規則で検証します。表記や挨拶の違いでも保留になる限定的な仕組みです。</p><p>「発注します」の次の行から、朝霧、エチオピア、グアテマラ、デカフェを各行「商品名 3袋」の形で入力してください。返信は定型文です。実際の倉庫には接続しません。</p>',
     init,
   };
 })();

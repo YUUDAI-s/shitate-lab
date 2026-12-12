@@ -43,43 +43,41 @@
   function init() {
     const s = state[current],
       name = samples[current][0];
-    el('work').innerHTML =
-      '<div class="grid bakery"><section class="panel pad"><h2>仕込み条件</h2><div class="tabs gap">' +
-      samples
-        .map(
-          ([n], i) =>
-            '<button data-n="' +
-            i +
-            '" class="' +
-            (i === current ? 'selected' : '') +
-            '">' +
-            n +
-            '</button>',
-        )
-        .join('') +
-      '</div><div class="pairs">' +
-      [
-        ['res', '明日の予約数'],
-        ['buf', '上乗せ（%）'],
-        ['lot', '天板1枚の個数'],
-        ['cap', '製造上限（個）'],
-      ]
-        .map(
-          ([k, t]) =>
-            '<label>' +
-            t +
-            '<input type="number" id="' +
-            k +
-            '" max="' +
-            (k === 'buf' ? 100 : 9999) +
-            '" min="' +
-            (['res', 'buf'].includes(k) ? 0 : 1) +
-            '" value="' +
-            s[k] +
-            '"></label>',
-        )
-        .join('') +
-      '</div><details><summary>過去の店頭販売数を編集</summary><label class="sub">古い日から連続21〜84日分。予約分を除き、休業日は0。<textarea rows="5" id="series"></textarea></label><button id="example" class="link">架空の履歴に戻す</button></details><p class="muted gap">初期値は架空の28日分。最終日の翌日を予測します。</p></section><section class="panel pad" id="forecast"></section></div>';
+    el('work').innerHTML = `
+    <div class="pagetitle bread-title"><div><h1>明日の仕込み</h1></div>
+    <div class="tabs" aria-label="パンの種類">${samples.map(([n], i) => '<button data-n="' + i + '" aria-pressed="' + (i === current) + '" class="' + (i === current ? 'selected' : '') + '">' + n + '</button>').join('')}</div></div>
+    <div class="grid bakery">
+    <section class="mix">
+    <img class="pastry" src="bread.webp" width="800" height="440" alt="天板に並んだクロワッサン">
+    <h2>仕込み条件</h2><div class="pairs">
+    ${[
+      ['res', '明日の予約数', '個'],
+      ['buf', '予備の割合', '%'],
+      ['lot', '天板1枚あたり', '個'],
+      ['cap', '製造上限', '個'],
+    ]
+      .map(
+        ([k, t, unit]) =>
+          '<label for="' +
+          k +
+          '">' +
+          t +
+          '<span><input type="number" id="' +
+          k +
+          '" max="' +
+          (k === 'buf' ? 100 : 9999) +
+          '" min="' +
+          (['res', 'buf'].includes(k) ? 0 : 1) +
+          '" value="' +
+          s[k] +
+          '"><i>' +
+          unit +
+          '</i></span></label>',
+      )
+      .join('')}
+    </div><details><summary>店頭販売の履歴を編集</summary><label class="sub">古い日から連続21〜84日分。予約を除き、休業日は0。<textarea class="gap" rows="5" id="series"></textarea></label><button id="example" class="link">見本の履歴に戻す</button></details>
+    <p class="muted">初期値は架空の28日分です。最後の販売日の翌日を予測します。</p>
+    </section><section id="forecast"></section></div>`;
     el('series').value = s.data;
     document.querySelectorAll('[data-n]').forEach(
       (b) =>
@@ -121,50 +119,26 @@
       );
       const bars = data.slice(-14).concat(best.pred),
         max = Math.max(1, ...bars);
+      const trays = plan / +s.lot;
+      const breakdown = [
+        ['店頭予測', best.pred],
+        ['予備', need - best.pred - s.res],
+        ['予約', Number(s.res)],
+        ['必要数', need],
+      ];
       area.innerHTML =
-        '<div class="row"><h2>明日の' +
-        name +
-        '</h2><span class="pill ' +
-        (short ? 'warn' : '') +
-        '">' +
-        (short ? '上限に注意' : '天板 ' + plan / s.lot + ' 枚') +
-        '</span></div><div class="amount">' +
-        plan +
-        '<small> 個</small></div><div class="explain">店頭予測 ' +
-        best.pred +
-        ' ＋ 上乗せ ' +
-        (need - best.pred - s.res) +
-        ' ＋ 予約 ' +
-        s.res +
-        ' ＝ 必要数 ' +
-        need +
-        '個</div>' +
-        (short
-          ? '<div class="notice warn">天板単位では' +
-            short +
-            '個足りません。' +
-            (plan < s.res ? '予約数も満たせません。' : '') +
-            '製造上限を確認してください。</div>'
-          : '<p class="muted">天板単位に切り上げ、必要数に対して ' +
-            (plan - need) +
-            ' 個の余裕があります。</p>') +
-        '<div class="chartTitle row"><b>店頭販売数</b><small>直近14日と翌日予測</small></div><div class="chart" aria-label="過去14日と翌日予測">' +
-        bars
-          .map(
-            (v, i) =>
-              '<div title="' +
-              (i === 14 ? '予測' : 14 - i + '日前') +
-              ' ' +
-              v +
-              '個"><small>' +
-              v +
-              '</small><div style="height:' +
-              Math.round((v / max) * 95) +
-              'px"></div></div>',
-          )
-          .join('') +
-        '</div><div class="row"><small>14日前</small><small>明日</small></div><details><summary>予測方法を比較　平均誤差 ' +
-        best.mae.toFixed(1) +
+        `
+      <div class="production">
+        <div class="amount"><h2>${name}</h2><div><b>${num(plan)}</b><small>個</small></div></div>
+        <div class="trays"><h3>天板</h3><div><b>${num(trays)}</b><small>枚</small></div></div>
+        <div class="trayprint" aria-hidden="true">${Array.from({ length: Math.min(trays, 4) }, (_, n) => '<span style="--i:' + n + '"></span>').join('')}</div>
+      </div>
+      <div class="equation">${breakdown.map(([label, v], i) => '<div><span>' + label + '</span><b>' + num(v) + '</b></div>' + (i < 3 ? '<i>' + (i === 2 ? '=' : '+') + '</i>' : '')).join('')}</div>
+      ${short ? '<div class="notice">天板単位では' + num(short) + '個足りません。' + (plan < s.res ? '予約数も満たせません。' : '') + '製造上限を確認してください。</div>' : '<p class="rounding">天板に合わせて切り上げると、必要数より <b>' + num(plan - need) + ' 個</b>多く焼けます。</p>'}
+      <div class="chartTitle row"><h3>店頭の販売数</h3><small>直近14日間の実績と翌日予測</small></div>
+      <div class="chart" aria-label="過去14日と翌日予測">${bars.map((v, i) => '<div title="' + (i === 14 ? '予測' : 14 - i + '日前') + ' ' + v + '個"><small>' + v + '</small><div style="height:' + Math.round((v / max) * 111) + 'px"></div></div>').join('')}</div>
+      <div class="axis"><small>14日前</small><small>7日前</small><small>明日</small></div>
+      <div class="forecastFoot"><details><summary>予測方法の比較　平均誤差 ${best.mae.toFixed(1)} 個</summary>` +
         ' 個</summary><table><tr><th>予測法</th><th>平均絶対誤差</th><th>明日</th></tr>' +
         candidates
           .map(
@@ -182,7 +156,10 @@
         (short ? 'disabled' : '') +
         '>' +
         icon('down') +
-        '仕込み表を保存</button></div>';
+        '仕込み表を保存</button></div></div>';
+      area
+        .querySelectorAll('.production b,.chart small,.equation b')
+        .forEach((el) => el.classList.toggle('long', el.textContent.length > 3));
       el('plan').onclick = () =>
         csv('翌日仕込み表_' + name, [
           [
