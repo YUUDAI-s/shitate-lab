@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>仕立て｜お店のしごとを試せる、小さな実験室</title>
+    <meta property="og:title" content="仕立て｜珈琲卸、パン店、ネットショップの業務デモ" />
+    <meta property="og:description" content="5件の受注をまとめて照合。明日の天板数を計算。商品写真の余白を調整。登録なしで試せます。" />
+    <meta property="og:image" content="https://yuudai-s.github.io/shitate-lab/cover.jpg" />
+    <meta property="og:url" content="https://yuudai-s.github.io/shitate-lab/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="description"
+      content="珈琲の受注照合、パン屋の仕込み予測、ECの画像仕上げをブラウザで試せる業務デモ。架空のデータを使い、処理結果をファイルに保存できます。"
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="work.css" />
+    <script defer src="logic.js"></script>
+    <script defer src="main.js"></script>
+    <script defer src="coffee.js"></script>
+    <script defer src="bread.js"></script>
+    <script defer src="photo.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="logo" href="#order"><img src="mark.svg" width="35" height="35" alt="" />仕立て</a>
+        <nav aria-label="業務を選択">
+          <a href="#order">珈琲の受注</a><a href="#bread">パンの仕込み</a><a href="#photo">ECの画像</a>
+        </nav>
+        <button class="about" id="about">この作品について <span>↗</span></button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="banner">
+        <div>
+          <div id="tag"></div>
+          <h1 id="headline"></h1>
+          <p id="intro"></p>
+        </div>
+        <img id="art" alt="" />
+      </section>
+      <div id="work"></div>
+      <footer>
+        <span>仕立て　／　業務デモ作品集</span
+        ><span>架空のデータを使用。処理はこの端末内で完結します。</span>
+      </footer>
+    </main>
+    <dialog id="info">
+      <form method="dialog"><button class="close">閉じる ×</button></form>
+      <div id="explain"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>
